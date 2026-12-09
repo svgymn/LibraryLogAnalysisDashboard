@@ -11,6 +11,13 @@ namespace LibrayManagementApi.Data
     {
         public static async Task InitializeAsync(LibManagementContext context)
         {
+            if (!context.Database.GetMigrations().Any())
+            {
+                throw new InvalidOperationException(
+                    "Projede henüz migration yok. Solution klasöründe şu komutu çalıştırın: " +
+                    "dotnet ef migrations add InitialCreate --project LibrayManagementApi.Data --startup-project LibrayManagementApi");
+            }
+
             await context.Database.MigrateAsync();
 
             // CREATE VIEW, bir batch'in ilk komutu olmak zorunda olduğu için EXEC içinde çalıştırılır.
