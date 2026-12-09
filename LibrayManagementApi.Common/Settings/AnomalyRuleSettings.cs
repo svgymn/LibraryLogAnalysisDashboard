@@ -8,6 +8,8 @@ namespace LibrayManagementApi.Common.Settings
     {
         public RepeatedErrorSettings RepeatedError { get; set; } = new();
         public KeywordSettings Keyword { get; set; } = new();
+        public FailedLoginSettings FailedLogin { get; set; } = new();
+        public OffHoursSettings OffHours { get; set; } = new();
     }
 
     public class RepeatedErrorSettings
@@ -22,5 +24,23 @@ namespace LibrayManagementApi.Common.Settings
     public class KeywordSettings
     {
         public List<string> Keywords { get; set; } = new();
+    }
+
+    public class FailedLoginSettings
+    {
+        public int WindowMinutes { get; set; } = 10;
+        public int Threshold { get; set; } = 5;
+    }
+
+    public class OffHoursSettings
+    {
+        /// <summary>Mesainin başladığı saat (dahil).</summary>
+        public int StartHour { get; set; } = 8;
+
+        /// <summary>Mesainin bittiği saat (bu saatten itibaren mesai dışı).</summary>
+        public int EndHour { get; set; } = 20;
+
+        /// <summary>Bir günde mesai dışında en az kaç API işlemi olursa uyarı üretilir.</summary>
+        public int Threshold { get; set; } = 20;
     }
 }

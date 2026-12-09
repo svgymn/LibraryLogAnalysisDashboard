@@ -46,6 +46,16 @@
         {
             var res = Model.Result;
             <p class="mb-3"><i class="bi bi-file-earmark-text"></i> <strong>@res.FileName</strong></p>
+            @if (res.IsDuplicate)
+            {
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Bu dosya daha önce aktarılmış (@res.PreviousImportDate?.ToString("dd.MM.yyyy HH:mm"), @res.PreviousImportedBy).
+                    Kayıtlar iki kez eklenmesin diye bu aktarım yapılmadı.
+                </div>
+            }
+            else
+            {
             <div class="stat-grid compact">
                 <div class="stat"><span class="stat-label">Satır</span><span class="stat-value">@res.TotalLines</span></div>
                 <div class="stat ok"><span class="stat-label"><i class="bi bi-check-circle"></i> Eklenen kayıt</span><span class="stat-value">@res.ImportedCount</span></div>
@@ -59,6 +69,7 @@
                 <a class="btn btn-outline-primary btn-sm" asp-controller="Log" asp-action="Index">Kayıtları gör</a>
                 <a class="btn btn-outline-secondary btn-sm" asp-controller="Dashboard" asp-action="Index">Genel bakış ve analiz</a>
             </div>
+            }
         }
     </section>
 </div>

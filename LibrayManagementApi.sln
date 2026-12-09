@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibrayManagementApi.Common"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibrayManagementApi.Business", "LibrayManagementApi.Business\LibrayManagementApi.Business.csproj", "{DA1D58CA-F749-4DFC-A36C-F3ECE1C12636}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibrayManagementApi.Tests", "LibrayManagementApi.Tests\LibrayManagementApi.Tests.csproj", "{EA7FE7E9-9B93-429F-B5F4-D893B404AC86}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{DA1D58CA-F749-4DFC-A36C-F3ECE1C12636}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DA1D58CA-F749-4DFC-A36C-F3ECE1C12636}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DA1D58CA-F749-4DFC-A36C-F3ECE1C12636}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EA7FE7E9-9B93-429F-B5F4-D893B404AC86}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EA7FE7E9-9B93-429F-B5F4-D893B404AC86}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EA7FE7E9-9B93-429F-B5F4-D893B404AC86}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EA7FE7E9-9B93-429F-B5F4-D893B404AC86}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
