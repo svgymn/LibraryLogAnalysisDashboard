@@ -20,8 +20,8 @@ namespace LibrayManagementApi.Common.Model
         public UserRole ROLE { get; set; } = UserRole.Member;
 
         /// <summary>
-        /// Hesap pasif mi? Pasif kullanıcı panele giriş yapamaz.
-        /// "Aktif mi" yerine "pasif mi" diye tutulur: böylece bu alan eklenmeden önce var olan
+        /// Hesap aktif değil mi? Aktif olmayan kullanıcı panele giriş yapamaz (ekranda "Aktif değil" yazar).
+        /// "Aktif mi" yerine "devre dışı mı" diye tutulur: böylece bu alan eklenmeden önce var olan
         /// kullanıcılar migration sonrası otomatik olarak aktif (false) kalır.
         /// </summary>
         public bool ISDISABLED { get; set; }

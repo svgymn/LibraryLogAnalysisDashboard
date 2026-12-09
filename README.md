@@ -15,7 +15,7 @@ hocanın katmanları korunmuş, Business katmanı ve Razor View panel ekranları
 - **Uyarı detayı:** Tespit zamanı, kural ve uyarıyı oluşturan kayıtlar.
 - **Kişiselleştirme:** Koyu/açık tema, vurgu rengi, daraltılabilir menü, yeni uyarı rozeti ve ekran bildirimi (isteğe bağlı sesli). Tercihler tarayıcıda saklanır.
 - **Giriş ve roller:** Cookie ile giriş, PBKDF2 ile şifre hash'leme, Admin ve Kütüphaneci rolleri.
-- **Kullanıcı yönetimi:** Yönetici kullanıcı ekler, rol değiştirir, pasif yapar, şifre sıfırlar ve siler; herkes kendi şifresini değiştirebilir. Kendi hesabını ve son aktif yöneticiyi kimse silemez ya da pasif yapamaz.
+- **Kullanıcı yönetimi:** Yönetici kullanıcı ekler, rol değiştirir, hesabı aktif değil olarak işaretler, şifre sıfırlar ve siler; herkes kendi şifresini değiştirebilir. Kendi hesabını ve son aktif yöneticiyi kimse silemez ya da aktif değil yapamaz.
 
 ## Katmanlar
 

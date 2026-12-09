@@ -17,7 +17,7 @@ namespace LibrayManagementApi.Tests.Services
         {
             _service = new AuthService(_users, _hasher, _log);
             _users.Insert(new USERS { USERNAME = "admin", ROLE = UserRole.Admin, PASSWORD = _hasher.Hash("Admin123!") });
-            _users.Insert(new USERS { USERNAME = "pasif", ROLE = UserRole.Librarian, PASSWORD = _hasher.Hash("Pasif1234"), ISDISABLED = true });
+            _users.Insert(new USERS { USERNAME = "kapali", ROLE = UserRole.Librarian, PASSWORD = _hasher.Hash("Kapali1234"), ISDISABLED = true });
             _users.Insert(new USERS { USERNAME = "uye", ROLE = UserRole.Member, PASSWORD = _hasher.Hash("Uye12345") });
         }
 
@@ -33,9 +33,9 @@ namespace LibrayManagementApi.Tests.Services
         [Theory]
         [InlineData("admin", "yanlis")]
         [InlineData("olmayan", "Admin123!")]
-        [InlineData("pasif", "Pasif1234")]
+        [InlineData("kapali", "Kapali1234")]
         [InlineData("uye", "Uye12345")]
-        public async Task Yanlis_sifre_pasif_hesap_ve_uye_giris_yapamaz(string username, string password)
+        public async Task Yanlis_sifre_aktif_olmayan_hesap_ve_uye_giris_yapamaz(string username, string password)
         {
             var result = await _service.ValidateAsync(username, password);
 

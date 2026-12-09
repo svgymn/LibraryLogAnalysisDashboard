@@ -47,7 +47,7 @@
                             <td>
                                 @if (u.ISDISABLED)
                                 {
-                                    <span class="badge-sev sev-low"><i class="bi bi-pause-circle"></i> Pasif</span>
+                                    <span class="badge-sev sev-low"><i class="bi bi-pause-circle"></i> Aktif değil</span>
                                 }
                                 else
                                 {
@@ -64,7 +64,7 @@
                                     <form asp-action="SetDisabled" method="post" class="d-inline">
                                         <input type="hidden" name="id" value="@u.ID" />
                                         <input type="hidden" name="disabled" value="@(u.ISDISABLED ? "false" : "true")" />
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="@(u.ISDISABLED ? "Aktif yap" : "Pasif yap")">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="@(u.ISDISABLED ? "Aktif yap" : "Aktif değil yap")">
                                             <i class="bi @(u.ISDISABLED ? "bi-play-circle" : "bi-pause-circle")"></i>
                                         </button>
                                     </form>
@@ -81,7 +81,7 @@
             </table>
         </div>
         <p class="muted small mb-0 mt-3">
-            Kendi hesabınızı ve son aktif yöneticiyi silemez, pasif yapamaz ya da rolünü değiştiremezsiniz.
+            Kendi hesabınızı ve son aktif yöneticiyi silemez, aktif değil yapamaz ya da rolünü değiştiremezsiniz.
             Kütüphane üyeleri bu listede yer almaz; hocanın <code>/api/User</code> uç noktalarıyla yönetilir.
         </p>
     </section>
