@@ -20,12 +20,19 @@ namespace LibrayManagementApi.Controllers.Panel
             _userService = userService;
         }
 
+        /// <summary>
+        /// Giriş ekranı. Açık bir oturum varsa önce kapatılır; böylece uygulama her başladığında
+        /// (launchUrl: Account/Login) giriş ekranı gelir ve bu sayfa "başka kullanıcıyla giriş" için de kullanılabilir.
+        /// </summary>
         [HttpGet]
         [AllowAnonymous]
-        public IActionResult Login(string? returnUrl = null)
+        public async Task<IActionResult> Login(string? returnUrl = null)
         {
             if (User.Identity?.IsAuthenticated == true)
-                return RedirectToAction("Index", "Dashboard");
+            {
+                await _authService.LogoutAsync(User.Identity.Name ?? "bilinmiyor");
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
 
             return View(new LoginViewModel { ReturnUrl = returnUrl });
         }
