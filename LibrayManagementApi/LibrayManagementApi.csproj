@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\LibrayManagementApi.Business\LibrayManagementApi.Business.csproj" />
     <ProjectReference Include="..\LibrayManagementApi.DataAccess\LibrayManagementApi.DataAccess.csproj" />
     <ProjectReference Include="..\LibrayManagementApi.Data\LibrayManagementApi.Data.csproj" />
   </ItemGroup>
