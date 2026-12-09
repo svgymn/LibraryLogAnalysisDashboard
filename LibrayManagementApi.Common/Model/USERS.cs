@@ -18,5 +18,12 @@ namespace LibrayManagementApi.Common.Model
 
         /// <summary>Yeni alan (G4). Panele yalnızca Admin ve Librarian girebilir.</summary>
         public UserRole ROLE { get; set; } = UserRole.Member;
+
+        /// <summary>
+        /// Hesap pasif mi? Pasif kullanıcı panele giriş yapamaz.
+        /// "Aktif mi" yerine "pasif mi" diye tutulur: böylece bu alan eklenmeden önce var olan
+        /// kullanıcılar migration sonrası otomatik olarak aktif (false) kalır.
+        /// </summary>
+        public bool ISDISABLED { get; set; }
     }
 }

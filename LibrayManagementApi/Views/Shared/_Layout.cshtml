@@ -39,6 +39,10 @@
                 {
                     <a class="nav-item-link @Active("Import")" asp-controller="Import" asp-action="Index" title="Dosya aktarma"><i class="bi bi-upload"></i><span class="label">Dosya aktarma</span></a>
                 }
+                @if (isAdmin)
+                {
+                    <a class="nav-item-link @Active("Users")" asp-controller="Users" asp-action="Index" title="Kullanıcılar"><i class="bi bi-people"></i><span class="label">Kullanıcılar</span></a>
+                }
                 <a class="nav-item-link" href="/swagger" target="_blank" title="API (Swagger)"><i class="bi bi-braces"></i><span class="label">API (Swagger)</span></a>
                 <button type="button" class="nav-item-link" data-bs-toggle="modal" data-bs-target="#settingsModal" title="Ayarlar"><i class="bi bi-gear"></i><span class="label">Ayarlar</span></button>
             </nav>
@@ -49,6 +53,7 @@
                     <strong>@User.Identity?.Name</strong>
                     <small>@(isAdmin ? "Yönetici" : "Kütüphaneci")</small>
                 </div>
+                <a class="btn-icon" asp-controller="Account" asp-action="ChangePassword" title="Şifremi değiştir"><i class="bi bi-key"></i></a>
                 <form asp-controller="Account" asp-action="Logout" method="post">
                     <button type="submit" class="btn-icon" title="Çıkış yap"><i class="bi bi-box-arrow-right"></i></button>
                 </form>
@@ -70,6 +75,10 @@
             @if (TempData["Message"] is string message)
             {
                 <div class="alert alert-success d-flex align-items-center gap-2"><i class="bi bi-check-circle"></i> @message</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger d-flex align-items-center gap-2"><i class="bi bi-exclamation-circle"></i> @error</div>
             }
 
             @RenderBody()

@@ -35,6 +35,13 @@ namespace LibrayManagementApi.Business.Services
                 return new AuthResult { Success = false, Error = "Kullanıcı adı veya şifre hatalı." };
             }
 
+            if (user.ISDISABLED)
+            {
+                await _logService.WriteAsync(LogLevelType.Warning, Source, EventType.LoginFailed,
+                    $"Pasif hesapla giriş denemesi: {username}.", username);
+                return new AuthResult { Success = false, Error = "Hesabınız pasif. Yöneticiyle görüşün." };
+            }
+
             if (user.ROLE != UserRole.Admin && user.ROLE != UserRole.Librarian)
             {
                 await _logService.WriteAsync(LogLevelType.Warning, Source, EventType.LoginFailed,

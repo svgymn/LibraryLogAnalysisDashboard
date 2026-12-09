@@ -66,6 +66,7 @@ namespace LibrayManagementApi
             builder.Services.AddScoped<IAnomalyDetector, AnomalyDetector>();
             builder.Services.AddScoped<IAnomalyService, AnomalyService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IDataSeeder, DataSeeder>();
 
             // ---------------------------------------------------------------

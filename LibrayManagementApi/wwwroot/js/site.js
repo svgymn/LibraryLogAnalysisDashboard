@@ -91,6 +91,13 @@
         });
     });
 
+    // Onay isteyen formlar (ör. kullanıcı silme): mesaj data-confirm özelliğinden okunur.
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            if (!window.confirm(form.getAttribute('data-confirm'))) e.preventDefault();
+        });
+    });
+
     // ------------------------------------------------------------------
     // 3) Ayarlar penceresi
     // ------------------------------------------------------------------

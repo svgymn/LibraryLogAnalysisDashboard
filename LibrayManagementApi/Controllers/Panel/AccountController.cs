@@ -12,10 +12,12 @@ namespace LibrayManagementApi.Controllers.Panel
     public class AccountController : Controller
     {
         private readonly IAuthService _authService;
+        private readonly IUserService _userService;
 
-        public AccountController(IAuthService authService)
+        public AccountController(IAuthService authService, IUserService userService)
         {
             _authService = authService;
+            _userService = userService;
         }
 
         [HttpGet]
@@ -73,5 +75,31 @@ namespace LibrayManagementApi.Controllers.Panel
         [HttpGet]
         [AllowAnonymous]
         public IActionResult AccessDenied() => View();
+
+        /// <summary>Giriş yapmış her kullanıcı kendi şifresini değiştirebilir.</summary>
+        [HttpGet]
+        [Authorize]
+        public IActionResult ChangePassword() => View(new ChangePasswordViewModel());
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var userId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
+            var result = await _userService.ChangeOwnPasswordAsync(userId, model.CurrentPassword, model.NewPassword);
+
+            if (!result.Success)
+            {
+                ModelState.AddModelError(string.Empty, result.Message);
+                return View(new ChangePasswordViewModel());
+            }
+
+            TempData["Message"] = result.Message;
+            return RedirectToAction("Index", "Dashboard");
+        }
     }
 }

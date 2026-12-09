@@ -15,6 +15,7 @@ hocanın katmanları korunmuş, Business katmanı ve Razor View panel ekranları
 - **Uyarı detayı:** Tespit zamanı, kural ve uyarıyı oluşturan kayıtlar.
 - **Kişiselleştirme:** Koyu/açık tema, vurgu rengi, daraltılabilir menü, yeni uyarı rozeti ve ekran bildirimi (isteğe bağlı sesli). Tercihler tarayıcıda saklanır.
 - **Giriş ve roller:** Cookie ile giriş, PBKDF2 ile şifre hash'leme, Admin ve Kütüphaneci rolleri.
+- **Kullanıcı yönetimi:** Yönetici kullanıcı ekler, rol değiştirir, pasif yapar, şifre sıfırlar ve siler; herkes kendi şifresini değiştirebilir. Kendi hesabını ve son aktif yöneticiyi kimse silemez ya da pasif yapamaz.
 
 ## Katmanlar
 
@@ -91,7 +92,7 @@ Gerekenler (hepsi ücretsiz): **.NET 8 SDK**, **SQL Server Express** veya **Loca
 dotnet test
 ```
 
-67 birim testi; parser'ları, dört analiz kuralını, şifre hash'lemeyi ve dosya aktarımını (tekrar aktarım engeli dahil) kontrol eder.
+86 birim testi; parser'ları, dört analiz kuralını, şifre hash'lemeyi, girişi, kullanıcı yönetimi kurallarını ve dosya aktarımını (tekrar aktarım engeli dahil) kontrol eder.
 `RuleContractTests` ve `ParserContractTests`, aynı interface'i uygulayan bütün sınıfların aynı sözleşmeye uyduğunu (Liskov) doğrular.
 Testler veritabanı kullanmaz.
 
@@ -102,7 +103,7 @@ Testler veritabanı kullanmaz.
 | `admin` | `Admin123!` | Admin |
 | `kutuphaneci` | `Kutuphane123!` | Librarian |
 
-Teslimden ya da yayından önce şifreleri değiştirin.
+Teslimden ya da yayından önce şifreleri **Kullanıcılar** ekranından ya da sol alttaki anahtar simgesinden (Şifremi değiştir) değiştirin.
 
 ## Hızlı deneme
 

@@ -70,6 +70,13 @@ namespace LibrayManagementApi.Models
             _ => "Diğer"
         };
 
+        public static string Role(UserRole role) => role switch
+        {
+            UserRole.Admin => "Yönetici",
+            UserRole.Librarian => "Kütüphaneci",
+            _ => "Üye"
+        };
+
         public static string Origin(LogOrigin origin) => origin == LogOrigin.FileImport ? "Dosya" : "API";
     }
 }

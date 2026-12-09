@@ -268,3 +268,13 @@ button.nav-item-link { background: none; border: 0; width: 100%; text-align: lef
 .toast-stack { position: fixed; right: 20px; bottom: 20px; z-index: 1090; display: flex; flex-direction: column; gap: 10px; }
 .toast.alert-toast { border-left: 4px solid var(--lvl-critical); background: var(--surface); color: var(--ink); }
 .toast.alert-toast .toast-header { background: transparent; color: var(--ink); border-bottom-color: var(--line); }
+
+/* Kullanıcı yönetimi */
+.users-grid { grid-template-columns: 1.6fr 1fr; }
+@media (max-width: 1100px) { .users-grid { grid-template-columns: 1fr; } }
+.narrow-panel { max-width: 520px; }
+.role-select { min-width: 130px; }
+.row-disabled td { opacity: 0.6; }
+.lvl-ok.badge-level { background: color-mix(in srgb, #0aac23 12%, var(--surface)); border-color: color-mix(in srgb, #0aac23 35%, var(--surface)); }
+.lvl-ok.badge-level i { color: color-mix(in srgb, #0aac23 80%, var(--ink)); }
+.sidebar-user .btn-icon { text-decoration: none !important; }

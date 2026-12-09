@@ -1,0 +1,162 @@
+@model UsersPageViewModel
+@using LibrayManagementApi.Business.Security
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    ViewData["Subtitle"] = "Panel kullanıcılarını ve rollerini yönetin";
+    var activeAdmins = Model.Users.Count(u => u.ROLE == UserRole.Admin && !u.ISDISABLED);
+}
+
+<div class="grid-2 users-grid">
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Panel kullanıcıları</h2>
+            <span class="muted">@Model.Users.Count kullanıcı</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table data-table align-middle">
+                <thead>
+                    <tr><th>Kullanıcı</th><th>Rol</th><th>Durum</th><th>Eklenme</th><th class="text-end">İşlemler</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.Users)
+                    {
+                        var isSelf = u.ID == Model.CurrentUserId;
+                        var lastAdmin = u.ROLE == UserRole.Admin && !u.ISDISABLED && activeAdmins <= 1;
+                        <tr class="@(u.ISDISABLED ? "row-disabled" : "")">
+                            <td>
+                                <strong>@u.USERNAME</strong>
+                                @if (isSelf) { <span class="chip ms-1">siz</span> }
+                                <div class="muted small">@(string.IsNullOrEmpty(u.EMAIL) ? "—" : u.EMAIL)</div>
+                            </td>
+                            <td>
+                                @if (isSelf || lastAdmin)
+                                {
+                                    <span title="@(isSelf ? "Kendi rolünüzü değiştiremezsiniz" : "Son aktif yönetici")">@UiText.Role(u.ROLE)</span>
+                                }
+                                else
+                                {
+                                    <form asp-action="ChangeRole" method="post" class="d-flex gap-1">
+                                        <input type="hidden" name="id" value="@u.ID" />
+                                        <select name="role" class="form-select form-select-sm role-select" aria-label="@u.USERNAME rolü" onchange="this.form.submit()">
+                                            <option value="@UserRole.Librarian" selected="@(u.ROLE == UserRole.Librarian)">Kütüphaneci</option>
+                                            <option value="@UserRole.Admin" selected="@(u.ROLE == UserRole.Admin)">Yönetici</option>
+                                        </select>
+                                    </form>
+                                }
+                            </td>
+                            <td>
+                                @if (u.ISDISABLED)
+                                {
+                                    <span class="badge-sev sev-low"><i class="bi bi-pause-circle"></i> Pasif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-level lvl-ok"><i class="bi bi-check-circle"></i> Aktif</span>
+                                }
+                            </td>
+                            <td class="nowrap muted small">@u.CREATEDAT.ToString("dd.MM.yyyy")</td>
+                            <td class="text-end nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#resetModal"
+                                        data-user-id="@u.ID" data-user-name="@u.USERNAME" title="Şifre sıfırla"><i class="bi bi-key"></i></button>
+
+                                @if (!isSelf && !lastAdmin)
+                                {
+                                    <form asp-action="SetDisabled" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@u.ID" />
+                                        <input type="hidden" name="disabled" value="@(u.ISDISABLED ? "false" : "true")" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="@(u.ISDISABLED ? "Aktif yap" : "Pasif yap")">
+                                            <i class="bi @(u.ISDISABLED ? "bi-play-circle" : "bi-pause-circle")"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-action="Delete" method="post" class="d-inline"
+                                          data-confirm="@u.USERNAME kullanıcısı silinsin mi? Bu işlem geri alınamaz.">
+                                        <input type="hidden" name="id" value="@u.ID" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small mb-0 mt-3">
+            Kendi hesabınızı ve son aktif yöneticiyi silemez, pasif yapamaz ya da rolünü değiştiremezsiniz.
+            Kütüphane üyeleri bu listede yer almaz; hocanın <code>/api/User</code> uç noktalarıyla yönetilir.
+        </p>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><h2>Yeni kullanıcı</h2></div>
+        <form asp-action="Create" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="NewUser.Username" class="form-label"></label>
+                <input asp-for="NewUser.Username" class="form-control" autocomplete="off" />
+                <span asp-validation-for="NewUser.Username" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NewUser.Email" class="form-label"></label>
+                <input asp-for="NewUser.Email" class="form-control" autocomplete="off" />
+                <span asp-validation-for="NewUser.Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NewUser.Password" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="NewUser.Password" class="form-control" autocomplete="new-password" />
+                    <button type="button" class="btn btn-outline-secondary password-toggle" data-target="NewUser_Password" aria-label="Şifreyi göster" aria-pressed="false" title="Şifreyi göster"><i class="bi bi-eye"></i></button>
+                </div>
+                <div class="form-text">@PasswordPolicy.Description</div>
+                <span asp-validation-for="NewUser.Password" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="NewUser.Role" class="form-label"></label>
+                <select asp-for="NewUser.Role" class="form-select">
+                    <option value="@UserRole.Librarian">Kütüphaneci</option>
+                    <option value="@UserRole.Admin">Yönetici</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-person-plus"></i> Kullanıcı ekle</button>
+        </form>
+    </section>
+</div>
+
+@* Şifre sıfırlama penceresi: hangi kullanıcı için açıldığı, butondaki data-* değerlerinden doldurulur. *@
+<div class="modal fade" id="resetModal" tabindex="-1" aria-labelledby="resetTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="ResetPassword" method="post">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="resetTitle">Şifre sıfırla: <span id="resetUserName"></span></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="id" id="resetUserId" />
+                <label class="form-label" for="resetPassword">Yeni şifre</label>
+                <div class="input-group">
+                    <input type="password" class="form-control" id="resetPassword" name="newPassword" autocomplete="new-password" required minlength="8" />
+                    <button type="button" class="btn btn-outline-secondary password-toggle" data-target="resetPassword" aria-label="Şifreyi göster" aria-pressed="false" title="Şifreyi göster"><i class="bi bi-eye"></i></button>
+                </div>
+                <div class="form-text">@PasswordPolicy.Description Yeni şifreyi kullanıcıya güvenli bir yoldan iletin.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-primary">Şifreyi değiştir</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('resetModal').addEventListener('show.bs.modal', function (e) {
+            var button = e.relatedTarget;
+            document.getElementById('resetUserId').value = button.getAttribute('data-user-id');
+            document.getElementById('resetUserName').textContent = button.getAttribute('data-user-name');
+            document.getElementById('resetPassword').value = '';
+        });
+        document.getElementById('resetModal').addEventListener('shown.bs.modal', function () {
+            document.getElementById('resetPassword').focus();
+        });
+    </script>
+}
