@@ -1,32 +1,58 @@
-﻿using LibrayManagementApi.Common.Model;
+using LibrayManagementApi.Common.Model;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LibrayManagementApi.Data
 {
     public class LibManagementContext : DbContext
     {
-#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
         public LibManagementContext(DbContextOptions<LibManagementContext> options) : base(options)
-#pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
         {
-
         }
 
-        DbSet<BOOK> BOOK { get; set; }
-        DbSet<AUTHOR> AUTHOR { get; set; }
-        DbSet<CATEGORY> CATEGORY { get; set; }
-        DbSet<VW_BOOK> VW_BOOK { get; set; }
-        DbSet<USERS> USERS { get; set; }
+        // Hocanın tabloları (düzeltme: erişim belirteci public yapıldı)
+        public DbSet<BOOK> BOOK { get; set; } = null!;
+        public DbSet<AUTHOR> AUTHOR { get; set; } = null!;
+        public DbSet<CATEGORY> CATEGORY { get; set; } = null!;
+        public DbSet<PUBLISHER> PUBLISHER { get; set; } = null!;
+        public DbSet<USERS> USERS { get; set; } = null!;
+        public DbSet<VW_BOOK> VW_BOOK { get; set; } = null!;
 
-        //DbSet<BORROWING> BORROWING { get; set; }
-        //DbSet<CATEGORY> CATEGORY { get; set; }
-        //DbSet<PUBLISHER> PUBLISHER { get; set; }
-        //DbSet<PUNISHMENT> PUNISHMENT { get; set; }
-        //DbSet<USERS> USERS { get; set; }
+        // Log paneli tabloları
+        public DbSet<LOG_ENTRY> LOG_ENTRY { get; set; } = null!;
+        public DbSet<ANOMALY> ANOMALY { get; set; } = null!;
+        public DbSet<ANOMALY_LOG> ANOMALY_LOG { get; set; } = null!;
+        public DbSet<IMPORT_HISTORY> IMPORT_HISTORY { get; set; } = null!;
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // VW_BOOK bir view'dır: migration bu tabloyu oluşturmaya çalışmaz.
+            // View'ın kendisi DbInitializer içinde SQL ile oluşturulur.
+            modelBuilder.Entity<VW_BOOK>().ToView("VW_BOOK");
+
+            // Çoka-çok bağlantı tablosu: birincil anahtar iki kolonun birleşimi.
+            modelBuilder.Entity<ANOMALY_LOG>(entity =>
+            {
+                entity.HasKey(x => new { x.ANOMALYID, x.LOGENTRYID });
+
+                entity.HasOne(x => x.ANOMALY)
+                      .WithMany(a => a.ANOMALYLOGS)
+                      .HasForeignKey(x => x.ANOMALYID)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(x => x.LOGENTRY)
+                      .WithMany()
+                      .HasForeignKey(x => x.LOGENTRYID)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Dosyadan gelen log kaydı, ait olduğu aktarıma bağlanır.
+            modelBuilder.Entity<LOG_ENTRY>()
+                        .HasOne<IMPORT_HISTORY>()
+                        .WithMany()
+                        .HasForeignKey(x => x.IMPORTID)
+                        .OnDelete(DeleteBehavior.Restrict);
+        }
     }
 }
