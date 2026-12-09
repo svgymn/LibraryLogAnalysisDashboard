@@ -1,20 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using LibrayManagementApi.Common.Enums;
 
 namespace LibrayManagementApi.Common.Model
 {
-    public class USERS
+    public class USERS : BaseEntity
     {
-        [Key]
-        public int ID { get; set; }
-        public string USERNAME { get; set; }
-        public string PASSWORD { get; set; }
-        public string EMAIL { get; set; }
-        public string PHONE { get; set; }
+        public string USERNAME { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Artık düz şifre değil, PBKDF2 hash'i saklanır (G2).
+        /// Hash'leme işini Business katmanındaki IPasswordHasher yapar.
+        /// </summary>
+        public string PASSWORD { get; set; } = string.Empty;
+
+        public string EMAIL { get; set; } = string.Empty;
+        public string PHONE { get; set; } = string.Empty;
         public int AGE { get; set; }
+
+        /// <summary>Yeni alan (G4). Panele yalnızca Admin ve Librarian girebilir.</summary>
+        public UserRole ROLE { get; set; } = UserRole.Member;
     }
 }
