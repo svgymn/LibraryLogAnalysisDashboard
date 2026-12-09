@@ -1,16 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Linq.Expressions;
 
 namespace LibrayManagementApi.DataAccess.Interfaces
 {
     public interface IGenericRepository<T> where T : class
     {
         IEnumerable<T> GetAll();
-        T GetById(object id);
+        T? GetById(object id);
         bool Insert(T obj);
         bool Update(T obj);
         bool Delete(object id);
@@ -18,7 +13,7 @@ namespace LibrayManagementApi.DataAccess.Interfaces
         void DeleteAll();
         Task<bool> InsertManyAsync(List<T> obj);
         Task<IEnumerable<T>> GetAllAsync();
-        Task<T> GetByIdAsync(int id);
+        Task<T?> GetByIdAsync(int id);
         Task<T> InsertAsync(T entity);
         Task<T> UpdateAsync(T entity);
         Task<int> DeleteAsync(int id);

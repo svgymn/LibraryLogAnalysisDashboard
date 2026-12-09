@@ -1,44 +1,46 @@
 ﻿using LibrayManagementApi.Data;
 using LibrayManagementApi.DataAccess.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LibrayManagementApi.DataAccess.Concrete
 {
+    /// <summary>
+    /// Hocanın generic repository'si. Davranışı korunmuştur; yalnızca şu düzeltmeler yapılmıştır:
+    /// - _context alanı, türeyen repository'ler (LogRepository, AnomalyRepository) kullanabilsin diye protected yapıldı.
+    /// - InsertManyAsync içindeki AddRangeAsync çağrısı await ediliyor.
+    /// - Delete / DeleteAsync, bulunamayan kayıtta hata fırlatmak yerine false / 0 döndürüyor.
+    /// </summary>
     public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
-        private LibManagementContext _context = null;
-        private DbSet<T> table = null;
+        protected readonly LibManagementContext _context;
+        private readonly DbSet<T> table;
         static SemaphoreSlim semaphoreSlim = new SemaphoreSlim(1, 1);
 
-        public GenericRepository(LibManagementContext _context)
+        public GenericRepository(LibManagementContext context)
         {
-            this._context = _context;
+            _context = context;
             table = _context.Set<T>();
         }
+
         public IEnumerable<T> GetAll()
         {
             return table.ToList();
         }
-        public T GetById(object id)
+
+        public T? GetById(object id)
         {
             return table.Find(id);
         }
+
         public bool Insert(T obj)
         {
             table.Add(obj);
             var result = _context.SaveChanges();
 
-            if (result > 0)
-                return true;
-            else
-                return false;
+            return result > 0;
         }
+
         public bool Update(T obj)
         {
             table.Attach(obj);
@@ -46,22 +48,19 @@ namespace LibrayManagementApi.DataAccess.Concrete
 
             var result = _context.SaveChanges();
 
-            if (result > 0)
-                return true;
-            else
-                return false;
+            return result > 0;
         }
+
         public bool Delete(object id)
         {
-            T existing = table.Find(id);
-            table.Remove(existing);
+            T? existing = table.Find(id);
+            if (existing == null)
+                return false; // Düzeltme: kayıt yoksa Remove(null) hata veriyordu.
 
+            table.Remove(existing);
             var result = _context.SaveChanges();
 
-            if (result > 0)
-                return true;
-            else
-                return false;
+            return result > 0;
         }
 
         public bool InsertMany(List<T> obj)
@@ -69,10 +68,7 @@ namespace LibrayManagementApi.DataAccess.Concrete
             table.AddRange(obj);
             var result = _context.SaveChanges();
 
-            if (result > 0)
-                return true;
-            else
-                return false;
+            return result > 0;
         }
 
         public async Task<bool> InsertManyAsync(List<T> obj)
@@ -81,18 +77,14 @@ namespace LibrayManagementApi.DataAccess.Concrete
 
             try
             {
-                table.AddRangeAsync(obj);
+                await table.AddRangeAsync(obj); // Düzeltme: await eksikti.
                 var result = await _context.SaveChangesAsync();
 
-                if (result > 0)
-                    return true;
-                else
-                    return false;
+                return result > 0;
             }
             finally
             {
-                //When the task is ready, release the semaphore. It is vital to ALWAYS release the semaphore when we are ready, or else we will end up with a Semaphore that is forever locked.
-                //This is why it is important to do the Release within a try...finally clause; program execution may crash or take a different path, this way you are guaranteed execution
+                // Semaphore her durumda serbest bırakılmalı, aksi halde sonsuza kadar kilitli kalır.
                 semaphoreSlim.Release();
             }
         }
@@ -111,13 +103,16 @@ namespace LibrayManagementApi.DataAccess.Concrete
         public async Task<int> DeleteAsync(int id)
         {
             var entity = await _context.Set<T>().FindAsync(id);
+            if (entity == null)
+                return 0; // Düzeltme: kayıt yoksa Remove(null) hata veriyordu.
+
             _context.Set<T>().Remove(entity);
             await _context.SaveChangesAsync();
 
             return id;
         }
 
-        public async Task<T> GetByIdAsync(int id)
+        public async Task<T?> GetByIdAsync(int id)
         => await _context.Set<T>().FindAsync(id);
 
         public async Task<T> UpdateAsync(T entity)
@@ -128,22 +123,11 @@ namespace LibrayManagementApi.DataAccess.Concrete
 
             return entity;
         }
+
         public async Task<int> AddRangeAsync(IEnumerable<T> entities, CancellationToken cancellationToken = default)
         {
-            //_context.Entry(entities).State = EntityState.Modified;
             await _context.AddRangeAsync(entities, cancellationToken);
-            try
-            {
-                var numAdded = await _context.SaveChangesAsync();
-
-                return numAdded;
-            }
-            catch (Exception)
-            {
-
-                throw;
-            }
-
+            return await _context.SaveChangesAsync(cancellationToken);
         }
 
         public virtual async Task<IEnumerable<T>> GetWhere(Expression<Func<T, bool>> predicate)
@@ -154,10 +138,7 @@ namespace LibrayManagementApi.DataAccess.Concrete
         public async Task<int> DeleteRangeAsync(IEnumerable<T> entities)
         {
             _context.RemoveRange(entities);
-
-            var numAdded = await _context.SaveChangesAsync();
-
-            return numAdded;
+            return await _context.SaveChangesAsync();
         }
 
         public void DeleteAll()

@@ -1,6 +1,6 @@
 @LibrayManagementApi_HostAddress = http://localhost:5281
 
-GET {{LibrayManagementApi_HostAddress}}/weatherforecast/
+GET {{LibrayManagementApi_HostAddress}}/api/Book/GetAllBook
 Accept: application/json
 
 ###
