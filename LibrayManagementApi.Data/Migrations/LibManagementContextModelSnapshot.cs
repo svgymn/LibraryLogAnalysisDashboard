@@ -60,7 +60,9 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("ANOMALY", (string)null);
+                    b.HasIndex("DETECTEDAT");
+
+                    b.ToTable("ANOMALY");
                 });
 
             modelBuilder.Entity("LibrayManagementApi.Common.Model.ANOMALY_LOG", b =>
@@ -75,7 +77,7 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.HasIndex("LOGENTRYID");
 
-                    b.ToTable("ANOMALY_LOG", (string)null);
+                    b.ToTable("ANOMALY_LOG");
                 });
 
             modelBuilder.Entity("LibrayManagementApi.Common.Model.AUTHOR", b =>
@@ -98,7 +100,7 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("AUTHOR", (string)null);
+                    b.ToTable("AUTHOR");
                 });
 
             modelBuilder.Entity("LibrayManagementApi.Common.Model.BOOK", b =>
@@ -133,7 +135,7 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("BOOK", (string)null);
+                    b.ToTable("BOOK");
                 });
 
             modelBuilder.Entity("LibrayManagementApi.Common.Model.CATEGORY", b =>
@@ -153,7 +155,7 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("CATEGORY", (string)null);
+                    b.ToTable("CATEGORY");
                 });
 
             modelBuilder.Entity("LibrayManagementApi.Common.Model.IMPORT_HISTORY", b =>
@@ -169,6 +171,10 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.Property<int>("FAILEDCOUNT")
                         .HasColumnType("int");
+
+                    b.Property<string>("FILEHASH")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("FILENAME")
                         .IsRequired()
@@ -191,7 +197,9 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("IMPORT_HISTORY", (string)null);
+                    b.HasIndex("FILEHASH");
+
+                    b.ToTable("IMPORT_HISTORY");
                 });
 
             modelBuilder.Entity("LibrayManagementApi.Common.Model.LOG_ENTRY", b =>
@@ -252,7 +260,13 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.HasIndex("IMPORTID");
 
-                    b.ToTable("LOG_ENTRY", (string)null);
+                    b.HasIndex("LEVEL");
+
+                    b.HasIndex("LOGDATE");
+
+                    b.HasIndex("SOURCE");
+
+                    b.ToTable("LOG_ENTRY");
                 });
 
             modelBuilder.Entity("LibrayManagementApi.Common.Model.PUBLISHER", b =>
@@ -272,7 +286,7 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("PUBLISHER", (string)null);
+                    b.ToTable("PUBLISHER");
                 });
 
             modelBuilder.Entity("LibrayManagementApi.Common.Model.USERS", b =>
@@ -310,7 +324,7 @@ namespace LibrayManagementApi.Data.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("USERS", (string)null);
+                    b.ToTable("USERS");
                 });
 
             modelBuilder.Entity("LibrayManagementApi.Common.Model.VW_BOOK", b =>
