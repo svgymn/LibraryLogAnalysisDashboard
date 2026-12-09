@@ -1,0 +1,44 @@
+@model PagedResult<ANOMALY>
+@{
+    ViewData["Title"] = "Uyarılar";
+    ViewData["Subtitle"] = "Analiz kurallarının ürettiği uyarılar, en yeniden eskiye";
+    Func<int, Dictionary<string, string>> PageRoute = p => new Dictionary<string, string> { ["page"] = p.ToString() };
+}
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Tüm uyarılar</h2>
+        <span class="muted">@Model.TotalCount.ToString("N0") uyarı</span>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="muted mb-0">Henüz uyarı yok. Yönetici, Genel bakış ekranından analizi başlatabilir.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table data-table">
+                <thead>
+                    <tr><th>#</th><th>Tespit zamanı</th><th>Kural</th><th>Önem</th><th>Açıklama</th><th>Kayıt aralığı</th><th class="text-end">Kayıt</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Items)
+                    {
+                        <tr>
+                            <td class="muted">@a.ID</td>
+                            <td class="nowrap">@a.DETECTEDAT.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="nowrap">@UiText.Rule(a.RULENAME)</td>
+                            <td><partial name="_SeverityBadge" model="a.SEVERITY" /></td>
+                            <td>@a.DESCRIPTION</td>
+                            <td class="nowrap mono small">@a.FIRSTLOGDATE.ToString("dd.MM HH:mm:ss") – @a.LASTLOGDATE.ToString("HH:mm:ss")</td>
+                            <td class="text-end">@a.LOGCOUNT</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Detail" asp-route-id="@a.ID">İncele</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model='(Model.Page, Model.TotalPages, PageRoute, "Anomaly")' />
+    }
+</section>

@@ -1,0 +1,129 @@
+@model OverviewDto
+@using LibrayManagementApi.Business.Rules
+@{
+    ViewData["Title"] = "Genel bakış";
+    ViewData["Subtitle"] = "Kayıtların seviyelere göre dağılımı ve son uyarılar";
+    var rules = ViewBag.Rules as IReadOnlyList<IAnomalyRule> ?? Array.Empty<IAnomalyRule>();
+    var max = Math.Max(1, Model.LevelCounts.Values.DefaultIfEmpty(0).Max());
+    var errorTotal = Model.LevelCounts.GetValueOrDefault(LogLevelType.Error) + Model.LevelCounts.GetValueOrDefault(LogLevelType.Critical);
+}
+
+@section Actions {
+    @if (User.IsInRole("Admin"))
+    {
+        <form asp-action="RunAnalysis" method="post">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-play-fill"></i> Analizi çalıştır</button>
+        </form>
+    }
+}
+
+<div class="stat-grid">
+    <div class="stat">
+        <span class="stat-label"><i class="bi bi-journal-text"></i> Toplam kayıt</span>
+        <span class="stat-value">@Model.TotalLogs.ToString("N0")</span>
+    </div>
+    <div class="stat">
+        <span class="stat-label"><i class="bi bi-x-octagon"></i> Hata ve kritik</span>
+        <span class="stat-value">@errorTotal.ToString("N0")</span>
+        <span class="stat-note">@(Model.TotalLogs == 0 ? "—" : $"Kayıtların %{(errorTotal * 100.0 / Model.TotalLogs):0.#}'i")</span>
+    </div>
+    <div class="stat">
+        <span class="stat-label"><i class="bi bi-bell"></i> Uyarı</span>
+        <span class="stat-value">@Model.AnomalyCount.ToString("N0")</span>
+        <a class="stat-note" asp-controller="Anomaly" asp-action="Index">Tümünü gör <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="stat">
+        <span class="stat-label"><i class="bi bi-shield-exclamation"></i> Yüksek önemli uyarı</span>
+        <span class="stat-value">@Model.HighSeverityAnomalyCount.ToString("N0")</span>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Seviyelere göre dağılım</h2>
+            <span class="muted">@Model.TotalLogs.ToString("N0") kayıt</span>
+        </div>
+        @if (Model.TotalLogs == 0)
+        {
+            <p class="muted">Henüz kayıt yok. API'yi kullanın ya da bir log dosyası aktarın.</p>
+        }
+        else
+        {
+            <div class="bar-chart" role="table" aria-label="Seviyelere göre kayıt sayısı">
+                @foreach (var level in Enum.GetValues<LogLevelType>())
+                {
+                    var count = Model.LevelCounts.GetValueOrDefault(level);
+                    var width = count * 100.0 / max;
+                    var share = count * 100.0 / Model.TotalLogs;
+                    <a class="bar-row" role="row" asp-controller="Log" asp-action="Index" asp-route-Level="@level"
+                       title="@UiText.Level(level): @count.ToString("N0") kayıt (%@share.ToString("0.#"))">
+                        <span class="bar-label" role="cell"><i class="bi @UiText.LevelIcon(level)"></i> @UiText.Level(level)</span>
+                        <span class="bar-track" role="cell">
+                            <span class="bar-fill @UiText.LevelCss(level)" style="width:@(width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                        </span>
+                        <span class="bar-value" role="cell">@count.ToString("N0")</span>
+                    </a>
+                }
+            </div>
+            <p class="muted small mt-3 mb-0">Bir satıra tıklayınca o seviyedeki kayıtlar listelenir.</p>
+        }
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Analiz kuralları</h2>
+            <span class="muted">@rules.Count kural</span>
+        </div>
+        <ul class="rule-list">
+            @foreach (var rule in rules)
+            {
+                <li>
+                    <i class="bi bi-funnel"></i>
+                    <div>
+                        <strong>@UiText.Rule(rule.Name)</strong>
+                        <span class="muted">@rule.Description</span>
+                    </div>
+                </li>
+            }
+        </ul>
+        @if (!User.IsInRole("Admin"))
+        {
+            <p class="muted small mb-0">Analizi yalnızca yönetici başlatabilir.</p>
+        }
+    </section>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Son uyarılar</h2>
+        <a asp-controller="Anomaly" asp-action="Index">Tüm uyarılar <i class="bi bi-arrow-right"></i></a>
+    </div>
+    @if (Model.LatestAnomalies.Count == 0)
+    {
+        <p class="muted mb-0">Henüz uyarı yok.@(User.IsInRole("Admin") ? " \"Analizi çalıştır\" ile kuralları başlatabilirsiniz." : "")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table data-table">
+                <thead>
+                    <tr><th>Tespit zamanı</th><th>Kural</th><th>Önem</th><th>Açıklama</th><th class="text-end">Kayıt</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.LatestAnomalies)
+                    {
+                        <tr>
+                            <td class="nowrap">@a.DETECTEDAT.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@UiText.Rule(a.RULENAME)</td>
+                            <td><partial name="_SeverityBadge" model="a.SEVERITY" /></td>
+                            <td>@a.DESCRIPTION</td>
+                            <td class="text-end">@a.LOGCOUNT</td>
+                            <td class="text-end"><a asp-controller="Anomaly" asp-action="Detail" asp-route-id="@a.ID">İncele</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

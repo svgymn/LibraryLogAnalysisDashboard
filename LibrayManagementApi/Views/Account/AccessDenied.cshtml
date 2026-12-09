@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Erişim yok";
+}
+<div class="panel empty-state">
+    <i class="bi bi-shield-lock"></i>
+    <h2>Bu sayfaya erişim yetkiniz yok</h2>
+    <p>Bu işlem yalnızca yönetici (Admin) rolündeki kullanıcılara açıktır.</p>
+    <a class="btn btn-outline-primary" asp-controller="Dashboard" asp-action="Index">Genel bakışa dön</a>
+</div>

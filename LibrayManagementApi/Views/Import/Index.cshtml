@@ -1,0 +1,64 @@
+@model ImportViewModel
+@{
+    ViewData["Title"] = "Dosya aktarma";
+    ViewData["Subtitle"] = "Kütüphanenin log dosyalarını sisteme ekleyin";
+}
+
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel-head"><h2>Dosya seç</h2></div>
+
+        @if (Model.Error != null)
+        {
+            <div class="alert alert-danger"><i class="bi bi-exclamation-circle"></i> @Model.Error</div>
+        }
+
+        <form asp-action="Index" method="post" enctype="multipart/form-data">
+            <label class="form-label">Dosya biçimi</label>
+            <div class="format-options">
+                @foreach (var parser in Model.Parsers)
+                {
+                    var id = "format-" + parser.Format;
+                    <label class="format-option" for="@id">
+                        <input type="radio" name="format" id="@id" value="@parser.Format" checked="@(parser.Format == Model.SelectedFormat)" />
+                        <span>
+                            <strong>@parser.DisplayName</strong>
+                            <code>@parser.ExampleLine</code>
+                        </span>
+                    </label>
+                }
+            </div>
+
+            <label class="form-label mt-3" for="file">Log dosyası (.log, .txt — en fazla 5 MB)</label>
+            <input class="form-control" type="file" id="file" name="file" accept=".log,.txt,text/plain" required />
+
+            <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-upload"></i> Aktar</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><h2>Sonuç</h2></div>
+        @if (Model.Result == null)
+        {
+            <p class="muted mb-0">Aktarım tamamlandığında eklenen ve okunamayan satır sayıları burada görünecek.</p>
+        }
+        else
+        {
+            var res = Model.Result;
+            <p class="mb-3"><i class="bi bi-file-earmark-text"></i> <strong>@res.FileName</strong></p>
+            <div class="stat-grid compact">
+                <div class="stat"><span class="stat-label">Satır</span><span class="stat-value">@res.TotalLines</span></div>
+                <div class="stat ok"><span class="stat-label"><i class="bi bi-check-circle"></i> Eklenen kayıt</span><span class="stat-value">@res.ImportedCount</span></div>
+                <div class="stat @(res.FailedCount > 0 ? "warn" : "")"><span class="stat-label"><i class="bi bi-exclamation-triangle"></i> Okunamayan satır</span><span class="stat-value">@res.FailedCount</span></div>
+            </div>
+            @if (res.FailedLineNumbers.Count > 0)
+            {
+                <p class="muted small mt-3 mb-0">Okunamayan satır numaraları: @string.Join(", ", res.FailedLineNumbers)@(res.FailedCount > res.FailedLineNumbers.Count ? " …" : "")</p>
+            }
+            <div class="d-flex gap-2 mt-3">
+                <a class="btn btn-outline-primary btn-sm" asp-controller="Log" asp-action="Index">Kayıtları gör</a>
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="Dashboard" asp-action="Index">Genel bakış ve analiz</a>
+            </div>
+        }
+    </section>
+</div>

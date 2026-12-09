@@ -1,0 +1,16 @@
+@* Sayfa linkleri. Model: (int Page, int TotalPages, Func<int, Dictionary<string,string>> Route, string Controller) *@
+@model (int Page, int TotalPages, Func<int, Dictionary<string, string>> Route, string Controller)
+@if (Model.TotalPages > 1)
+{
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, Model.Page + 2);
+    <nav class="pager" aria-label="Sayfalar">
+        <a class="pager-link @(Model.Page <= 1 ? "disabled" : "")" asp-controller="@Model.Controller" asp-action="Index" asp-all-route-data="@Model.Route(Math.Max(1, Model.Page - 1))"><i class="bi bi-chevron-left"></i></a>
+        @for (var p = start; p <= end; p++)
+        {
+            <a class="pager-link @(p == Model.Page ? "current" : "")" asp-controller="@Model.Controller" asp-action="Index" asp-all-route-data="@Model.Route(p)">@p</a>
+        }
+        <a class="pager-link @(Model.Page >= Model.TotalPages ? "disabled" : "")" asp-controller="@Model.Controller" asp-action="Index" asp-all-route-data="@Model.Route(Math.Min(Model.TotalPages, Model.Page + 1))"><i class="bi bi-chevron-right"></i></a>
+        <span class="pager-info">Sayfa @Model.Page / @Model.TotalPages</span>
+    </nav>
+}

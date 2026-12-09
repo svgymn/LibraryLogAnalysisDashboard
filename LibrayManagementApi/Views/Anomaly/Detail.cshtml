@@ -1,0 +1,53 @@
+@model AnomalyDetailDto
+@{
+    var a = Model.Anomaly;
+    ViewData["Title"] = $"Uyarı #{a.ID}";
+    ViewData["Subtitle"] = UiText.Rule(a.RULENAME) + " kuralı tarafından üretildi";
+    var span = a.LASTLOGDATE - a.FIRSTLOGDATE;
+}
+
+@section Actions {
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Uyarılar</a>
+}
+
+<section class="panel">
+    <div class="detail-grid">
+        <div><span class="stat-label">Tespit tarihi ve saati</span><strong>@a.DETECTEDAT.ToString("dd.MM.yyyy HH:mm:ss")</strong></div>
+        <div><span class="stat-label">Kural</span><strong>@UiText.Rule(a.RULENAME)</strong></div>
+        <div><span class="stat-label">Önem</span><partial name="_SeverityBadge" model="a.SEVERITY" /></div>
+        <div><span class="stat-label">Bağlı kayıt</span><strong>@a.LOGCOUNT</strong></div>
+        <div><span class="stat-label">İlk kayıt</span><strong>@a.FIRSTLOGDATE.ToString("dd.MM.yyyy HH:mm:ss")</strong></div>
+        <div><span class="stat-label">Son kayıt</span><strong>@a.LASTLOGDATE.ToString("dd.MM.yyyy HH:mm:ss")</strong>
+            <span class="muted small">(@(span.TotalMinutes < 1 ? $"{span.TotalSeconds:0} sn" : $"{span.TotalMinutes:0.#} dk") aralık)</span></div>
+    </div>
+    <div class="callout"><i class="bi bi-info-circle"></i> @a.DESCRIPTION</div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Uyarıyı oluşturan kayıtlar</h2>
+        <span class="muted">@Model.Logs.Count kayıt, zamana göre sıralı</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table data-table">
+            <thead>
+                <tr><th>Tarih ve saat</th><th>Önceki kayda göre</th><th>Seviye</th><th>Kaynak</th><th>Açıklama</th><th>Kullanıcı</th></tr>
+            </thead>
+            <tbody>
+                @{ DateTime? previous = null; }
+                @foreach (var log in Model.Logs)
+                {
+                    <tr>
+                        <td class="nowrap mono">@log.LOGDATE.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td class="nowrap mono muted">@(previous.HasValue ? "+" + (log.LOGDATE - previous.Value).ToString(@"hh\:mm\:ss") : "—")</td>
+                        <td><partial name="_LevelBadge" model="log.LEVEL" /></td>
+                        <td class="nowrap">@log.SOURCE</td>
+                        <td class="msg">@log.MESSAGE</td>
+                        <td>@(log.USERNAME ?? "—")</td>
+                    </tr>
+                    previous = log.LOGDATE;
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
