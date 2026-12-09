@@ -11,7 +11,7 @@ namespace LibrayManagementApi.Business.Services
     /// Kullanıcı yönetimi. Kurallar:
     /// - Panel kullanıcısı yalnızca Admin ya da Librarian olabilir.
     /// - Kullanıcı adı benzersizdir; şifreler PasswordPolicy'ye uyar ve hash'lenerek saklanır.
-    /// - Kimse kendi hesabını silemez, pasif yapamaz ya da kendi rolünü değiştiremez.
+    /// - Kimse kendi hesabını silemez, aktif değil yapamaz ya da kendi rolünü değiştiremez.
     /// - Sistemde her zaman en az bir aktif yönetici kalır.
     /// - Her işlem loglanır.
     /// </summary>
@@ -92,7 +92,7 @@ namespace LibrayManagementApi.Business.Services
         public async Task<OperationResult> SetDisabledAsync(int userId, bool disabled, int actorId, string actor)
         {
             if (userId == actorId && disabled)
-                return OperationResult.Fail("Kendi hesabınızı pasif yapamazsınız.");
+                return OperationResult.Fail("Kendi hesabınızı aktif değil yapamazsınız.");
 
             var user = await FindPanelUserAsync(userId);
             if (user == null)
@@ -106,9 +106,9 @@ namespace LibrayManagementApi.Business.Services
             user.ISDISABLED = disabled;
             await _users.UpdateAsync(user);
 
-            var state = disabled ? "pasif" : "aktif";
+            var state = disabled ? "aktif değil" : "aktif";
             await LogAsync(EventType.Update, $"{actor}, \"{user.USERNAME}\" hesabını {state} yaptı.", actor);
-            return OperationResult.Ok($"\"{user.USERNAME}\" {state} yapıldı.");
+            return OperationResult.Ok($"\"{user.USERNAME}\" artık {state}.");
         }
 
         public async Task<OperationResult> ResetPasswordAsync(int userId, string newPassword, string actor)

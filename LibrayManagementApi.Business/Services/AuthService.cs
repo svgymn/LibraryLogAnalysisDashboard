@@ -38,8 +38,8 @@ namespace LibrayManagementApi.Business.Services
             if (user.ISDISABLED)
             {
                 await _logService.WriteAsync(LogLevelType.Warning, Source, EventType.LoginFailed,
-                    $"Pasif hesapla giriş denemesi: {username}.", username);
-                return new AuthResult { Success = false, Error = "Hesabınız pasif. Yöneticiyle görüşün." };
+                    $"Aktif olmayan hesapla giriş denemesi: {username}.", username);
+                return new AuthResult { Success = false, Error = "Hesabınız aktif değil. Yöneticiyle görüşün." };
             }
 
             if (user.ROLE != UserRole.Admin && user.ROLE != UserRole.Librarian)

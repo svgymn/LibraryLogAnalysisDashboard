@@ -75,7 +75,7 @@ namespace LibrayManagementApi.Tests.Services
         }
 
         [Fact]
-        public async Task Kendi_hesabini_silemez_pasif_yapamaz_rolunu_degistiremez()
+        public async Task Kendi_hesabini_silemez_aktif_degil_yapamaz_rolunu_degistiremez()
         {
             Assert.False((await _service.DeleteAsync(_admin.ID, _admin.ID, "admin")).Success);
             Assert.False((await _service.SetDisabledAsync(_admin.ID, true, _admin.ID, "admin")).Success);
@@ -85,7 +85,7 @@ namespace LibrayManagementApi.Tests.Services
         [Fact]
         public async Task Son_aktif_yonetici_korunur()
         {
-            // Başka bir yönetici, tek aktif yönetici olan "admin"i pasif yapmaya ya da silmeye çalışırsa engellenir.
+            // Başka bir yönetici, tek aktif yönetici olan "admin"i aktif değil yapmaya ya da silmeye çalışırsa engellenir.
             var other = Add("yonetici2", UserRole.Admin, "Yonetici123");
             await _service.SetDisabledAsync(other.ID, true, _admin.ID, "admin"); // artık tek aktif yönetici admin
 
@@ -95,7 +95,7 @@ namespace LibrayManagementApi.Tests.Services
         }
 
         [Fact]
-        public async Task Kutuphaneci_pasif_yapilip_tekrar_aktif_yapilabilir()
+        public async Task Kutuphaneci_aktif_degil_yapilip_tekrar_aktif_yapilabilir()
         {
             Assert.True((await _service.SetDisabledAsync(_librarian.ID, true, _admin.ID, "admin")).Success);
             Assert.True(_librarian.ISDISABLED);
