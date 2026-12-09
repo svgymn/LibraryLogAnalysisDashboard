@@ -307,6 +307,9 @@ namespace LibrayManagementApi.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("ISDISABLED")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PASSWORD")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
