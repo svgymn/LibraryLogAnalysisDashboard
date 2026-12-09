@@ -52,6 +52,8 @@ namespace LibrayManagementApi.Models
         {
             "RepeatedError" => "Tekrarlanan hata",
             "Keyword" => "Anahtar ifade",
+            "FailedLogin" => "Başarısız giriş",
+            "OffHoursActivity" => "Mesai dışı yoğunluk",
             _ => ruleName
         };
 

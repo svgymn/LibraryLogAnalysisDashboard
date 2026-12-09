@@ -56,6 +56,8 @@ namespace LibrayManagementApi
 
             builder.Services.AddSingleton<IAnomalyRule, RepeatedErrorRule>();
             builder.Services.AddSingleton<IAnomalyRule, KeywordRule>();
+            builder.Services.AddSingleton<IAnomalyRule, FailedLoginRule>();      // E3
+            builder.Services.AddSingleton<IAnomalyRule, OffHoursActivityRule>(); // E3
 
             builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 
