@@ -104,6 +104,8 @@ a.stat-note { color: var(--accent); }
 /* ---- Tablolar ---- */
 .data-table { margin: 0; font-size: 13.5px; }
 .data-table thead th { color: var(--ink-2); font-weight: 600; font-size: 12.5px; border-bottom: 1px solid var(--line-strong); background: transparent; white-space: nowrap; }
+.sort-link { color: inherit; display: inline-flex; gap: 4px; align-items: center; text-decoration: none !important; }
+.sort-link:hover { color: var(--accent); }
 .data-table td { vertical-align: middle; border-color: var(--line); }
 .data-table tbody tr:hover td { background: #f8f9fb; }
 .data-table td.msg { min-width: 280px; word-break: break-word; }

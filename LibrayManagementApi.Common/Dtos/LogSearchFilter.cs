@@ -10,6 +10,9 @@ namespace LibrayManagementApi.Common.Dtos
         public LogLevelType? Level { get; set; }
         public string? Text { get; set; }
 
+        /// <summary>true: eskiden yeniye, false (varsayılan): yeniden eskiye.</summary>
+        public bool Ascending { get; set; }
+
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 25;
     }
