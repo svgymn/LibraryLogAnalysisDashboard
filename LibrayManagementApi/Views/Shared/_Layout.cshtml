@@ -12,12 +12,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <script>
-        // Kenar çubuğu tercihi sayfa çizilmeden uygulanır, böylece açılışta titreme olmaz.
-        try { if (localStorage.getItem('sidebarCollapsed') === '1') document.documentElement.classList.add('sidebar-collapsed'); } catch (e) { }
-    </script>
+    <partial name="_ThemeScript" />
 </head>
-<body>
+<body data-page="@controller" data-latest-url="@Url.Action("Latest", "Anomaly")">
     <div class="app">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-top">
@@ -37,12 +34,13 @@
             <nav class="nav-list">
                 <a class="nav-item-link @Active("Dashboard")" asp-controller="Dashboard" asp-action="Index" title="Genel bakış"><i class="bi bi-speedometer2"></i><span class="label">Genel bakış</span></a>
                 <a class="nav-item-link @Active("Log")" asp-controller="Log" asp-action="Index" title="Log arama"><i class="bi bi-search"></i><span class="label">Log arama</span></a>
-                <a class="nav-item-link @Active("Anomaly")" asp-controller="Anomaly" asp-action="Index" title="Uyarılar"><i class="bi bi-bell"></i><span class="label">Uyarılar</span></a>
+                <a class="nav-item-link @Active("Anomaly")" asp-controller="Anomaly" asp-action="Index" title="Uyarılar"><i class="bi bi-bell"></i><span class="label">Uyarılar</span><span class="nav-badge" id="anomalyBadge" hidden aria-label="yeni uyarı"></span></a>
                 @if (isAdmin)
                 {
                     <a class="nav-item-link @Active("Import")" asp-controller="Import" asp-action="Index" title="Dosya aktarma"><i class="bi bi-upload"></i><span class="label">Dosya aktarma</span></a>
                 }
                 <a class="nav-item-link" href="/swagger" target="_blank" title="API (Swagger)"><i class="bi bi-braces"></i><span class="label">API (Swagger)</span></a>
+                <button type="button" class="nav-item-link" data-bs-toggle="modal" data-bs-target="#settingsModal" title="Ayarlar"><i class="bi bi-gear"></i><span class="label">Ayarlar</span></button>
             </nav>
 
             <div class="sidebar-user">
@@ -77,6 +75,9 @@
             @RenderBody()
         </main>
     </div>
+    <partial name="_SettingsModal" />
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

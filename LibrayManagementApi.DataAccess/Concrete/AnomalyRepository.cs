@@ -43,6 +43,19 @@ namespace LibrayManagementApi.DataAccess.Concrete
         public Task<int> CountHighSeverityAsync() =>
             _context.ANOMALY.CountAsync(x => x.SEVERITY == AnomalySeverity.High);
 
+        public Task<int> GetLatestIdAsync() =>
+            _context.ANOMALY.OrderByDescending(x => x.ID).Select(x => x.ID).FirstOrDefaultAsync();
+
+        public Task<int> CountAfterIdAsync(int afterId) =>
+            _context.ANOMALY.CountAsync(x => x.ID > afterId);
+
+        public Task<List<ANOMALY>> GetAfterIdAsync(int afterId, int max) =>
+            _context.ANOMALY.AsNoTracking()
+                .Where(x => x.ID > afterId)
+                .OrderByDescending(x => x.ID)
+                .Take(max)
+                .ToListAsync();
+
         public Task<ANOMALY?> GetWithLogsAsync(int id) =>
             _context.ANOMALY.AsNoTracking()
                 .Include(x => x.ANOMALYLOGS)

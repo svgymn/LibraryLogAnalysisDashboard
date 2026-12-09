@@ -1,0 +1,49 @@
+@* Ayarlar penceresi. Seçimler bu tarayıcıda saklanır (localStorage); veritabanına yazılmaz. *@
+<div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="settingsTitle"><i class="bi bi-sliders"></i> Görünüm ve bildirimler</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group">
+                    <h3>Tema</h3>
+                    <div class="choice-row" role="radiogroup" aria-label="Tema">
+                        <label class="choice"><input type="radio" name="pref-theme" value="light" /><span><i class="bi bi-sun"></i> Açık</span></label>
+                        <label class="choice"><input type="radio" name="pref-theme" value="dark" /><span><i class="bi bi-moon-stars"></i> Koyu</span></label>
+                        <label class="choice"><input type="radio" name="pref-theme" value="system" /><span><i class="bi bi-display"></i> Sistem</span></label>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Vurgu rengi</h3>
+                    <div class="choice-row" role="radiogroup" aria-label="Vurgu rengi">
+                        <label class="choice"><input type="radio" name="pref-accent" value="blue" /><span><i class="swatch swatch-blue"></i> Mavi</span></label>
+                        <label class="choice"><input type="radio" name="pref-accent" value="green" /><span><i class="swatch swatch-green"></i> Yeşil</span></label>
+                        <label class="choice"><input type="radio" name="pref-accent" value="purple" /><span><i class="swatch swatch-purple"></i> Mor</span></label>
+                        <label class="choice"><input type="radio" name="pref-accent" value="orange" /><span><i class="swatch swatch-orange"></i> Turuncu</span></label>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Bildirimler</h3>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="pref-notify" />
+                        <label class="form-check-label" for="pref-notify">Yeni yüksek önemli uyarıda ekranda bildirim göster</label>
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="pref-sound" />
+                        <label class="form-check-label" for="pref-sound">Bildirimle birlikte ses çal</label>
+                    </div>
+                    <p class="muted small mb-2">Panel açıkken yeni uyarılar yarım dakikada bir kontrol edilir. Menüdeki rozet, son baktığınızdan beri oluşan uyarıları sayar.</p>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="pref-test"><i class="bi bi-bell"></i> Deneme bildirimi göster</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span class="muted small me-auto">Tercihler bu tarayıcıda saklanır.</span>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Tamam</button>
+            </div>
+        </div>
+    </div>
+</div>

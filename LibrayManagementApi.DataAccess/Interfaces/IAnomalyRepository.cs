@@ -13,6 +13,15 @@ namespace LibrayManagementApi.DataAccess.Interfaces
 
         Task<int> CountHighSeverityAsync();
 
+        /// <summary>En büyük uyarı ID'si; hiç uyarı yoksa 0.</summary>
+        Task<int> GetLatestIdAsync();
+
+        /// <summary>Verilen ID'den büyük (yani sonra oluşan) uyarı sayısı.</summary>
+        Task<int> CountAfterIdAsync(int afterId);
+
+        /// <summary>Verilen ID'den sonra oluşan en yeni uyarılar, yeniden eskiye.</summary>
+        Task<List<ANOMALY>> GetAfterIdAsync(int afterId, int max);
+
         /// <summary>Uyarıyı ve bağlı log kayıtlarını getirir (Z6).</summary>
         Task<ANOMALY?> GetWithLogsAsync(int id);
 

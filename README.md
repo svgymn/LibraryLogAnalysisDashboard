@@ -13,6 +13,7 @@ hocanın katmanları korunmuş, Business katmanı ve Razor View panel ekranları
 - **Analiz kuralları:** Kısa sürede tekrarlanan hatalar, anahtar ifadeler, çok sayıda başarısız giriş ve mesai dışı yoğunluk uyarı üretir.
 - **Tekrar aktarım engeli:** Aynı içerikteki dosya ikinci kez aktarılmaz.
 - **Uyarı detayı:** Tespit zamanı, kural ve uyarıyı oluşturan kayıtlar.
+- **Kişiselleştirme:** Koyu/açık tema, vurgu rengi, daraltılabilir menü, yeni uyarı rozeti ve ekran bildirimi (isteğe bağlı sesli). Tercihler tarayıcıda saklanır.
 - **Giriş ve roller:** Cookie ile giriş, PBKDF2 ile şifre hash'leme, Admin ve Kütüphaneci rolleri.
 
 ## Katmanlar

@@ -1,0 +1,12 @@
+@* Kişisel tercihler (tema, vurgu rengi, daraltılmış menü) sayfa çizilmeden uygulanır; böylece açılışta renk titremesi olmaz. *@
+<script>
+    (function () {
+        var root = document.documentElement, prefs = {};
+        try { prefs = JSON.parse(localStorage.getItem('panelPrefs') || '{}'); } catch (e) { }
+        var theme = prefs.theme || 'system';
+        var dark = theme === 'dark' || (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+        if (prefs.accent && prefs.accent !== 'blue') root.setAttribute('data-accent', prefs.accent);
+        try { if (localStorage.getItem('sidebarCollapsed') === '1') root.classList.add('sidebar-collapsed'); } catch (e) { }
+    })();
+</script>
