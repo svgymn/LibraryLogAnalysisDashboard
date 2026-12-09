@@ -1,0 +1,10 @@
+[02.12.2026 08:30:00] [BILGI] (UserController) Kullanıcı eklendi: ayse
+[02.12.2026 08:31:12] [BILGI] (BookController) Kitap eklendi: Tutunamayanlar
+[02.12.2026 09:10:00] [HATA] (UserController) Kullanıcı kaydedilemedi: e-posta boş
+[02.12.2026 09:11:30] [HATA] (UserController) Kullanıcı kaydedilemedi: e-posta boş
+[02.12.2026 09:12:45] [HATA] (UserController) Kullanıcı kaydedilemedi: e-posta boş
+[02.12.2026 09:13:10] [HATA] (UserController) Kullanıcı kaydedilemedi: e-posta boş
+[02.12.2026 10:00:00] [UYARI] (BookController) Stokta kalmayan kitap istendi: ID=7
+[02.12.2026 10:20:00] [KRİTİK] (AuthorController) Yetkisiz silme isteği engellendi
+[02.12.2026 11:00:00] [BİLGİ] (CategoryController) Kategoriler listelendi
+02.12.2026 11:05:00 HATA köşeli parantez yok

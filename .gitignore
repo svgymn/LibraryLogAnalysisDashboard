@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Örnek log dosyaları repoda kalmalı (yukarıdaki *.log kuralının istisnası)
+!SampleLogs/*.log
