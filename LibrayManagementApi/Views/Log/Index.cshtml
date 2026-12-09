@@ -26,6 +26,13 @@
                 }
             </select>
         </div>
+        <div>
+            <label class="form-label" for="Ascending">Sıralama</label>
+            <select class="form-select" id="Ascending" name="Ascending">
+                <option value="false" selected="@(!f.Ascending)">Yeniden eskiye</option>
+                <option value="true" selected="@f.Ascending">Eskiden yeniye</option>
+            </select>
+        </div>
         <div class="grow">
             <label class="form-label" for="Text">Açıklamada ara</label>
             <input type="search" class="form-control" id="Text" name="Text" value="@f.Text" placeholder="ör. kitap, yetkisiz, 500" />
@@ -40,7 +47,7 @@
 <section class="panel">
     <div class="panel-head">
         <h2>Sonuçlar</h2>
-        <span class="muted">@r.TotalCount.ToString("N0") kayıt bulundu</span>
+        <span class="muted">@r.TotalCount.ToString("N0") kayıt bulundu · @(f.Ascending ? "eskiden yeniye" : "yeniden eskiye")</span>
     </div>
 
     @if (r.Items.Count == 0)
@@ -52,7 +59,15 @@
         <div class="table-responsive">
             <table class="table data-table">
                 <thead>
-                    <tr><th>Tarih</th><th>Seviye</th><th>Kaynak</th><th>Olay</th><th>Açıklama</th><th>Kullanıcı</th><th>Geliş</th></tr>
+                    <tr>
+                        <th>
+                            <a class="sort-link" asp-action="Index" asp-all-route-data="@Model.RouteForToggledSort()"
+                               title="@(f.Ascending ? "Yeniden eskiye sırala" : "Eskiden yeniye sırala")">
+                                Tarih <i class="bi @(f.Ascending ? "bi-sort-up" : "bi-sort-down")"></i>
+                            </a>
+                        </th>
+                        <th>Seviye</th><th>Kaynak</th><th>Olay</th><th>Açıklama</th><th>Kullanıcı</th><th>Geliş</th>
+                    </tr>
                 </thead>
                 <tbody>
                     @foreach (var log in r.Items)

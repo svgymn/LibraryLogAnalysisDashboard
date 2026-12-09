@@ -46,9 +46,12 @@ namespace LibrayManagementApi.DataAccess.Concrete
 
             var total = await query.CountAsync();
 
-            var items = await query
-                .OrderByDescending(x => x.LOGDATE)
-                .ThenByDescending(x => x.ID)
+            // Kullanıcının seçtiği yöne göre sırala. Aynı saniyedeki kayıtlar ID ile sabit sırada kalır.
+            var ordered = filter.Ascending
+                ? query.OrderBy(x => x.LOGDATE).ThenBy(x => x.ID)
+                : query.OrderByDescending(x => x.LOGDATE).ThenByDescending(x => x.ID);
+
+            var items = await ordered
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
