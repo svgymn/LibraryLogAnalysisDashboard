@@ -1,4 +1,5 @@
-﻿using LibrayManagementApi.Common.Model;
+﻿using LibrayManagementApi.Business.Security;
+using LibrayManagementApi.Common.Model;
 using LibrayManagementApi.DataAccess.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -10,10 +11,12 @@ namespace LibrayManagementApi.Controllers
     public class UserController : ControllerBase
     {
         private readonly IGenericRepository<USERS> _userService;
+        private readonly IPasswordHasher _passwordHasher;
 
-        public UserController(IGenericRepository<USERS> userService)
+        public UserController(IGenericRepository<USERS> userService, IPasswordHasher passwordHasher)
         {
             _userService = userService;
+            _passwordHasher = passwordHasher;
         }
 
         [HttpGet("GetAllUsers")]
@@ -39,6 +42,10 @@ namespace LibrayManagementApi.Controllers
         [HttpPost]
         public async Task<IActionResult> InsertUser(USERS user)
         {
+            // G2: Şifre veritabanına düz metin olarak değil, hash'lenerek yazılır.
+            if (!_passwordHasher.IsHashed(user.PASSWORD))
+                user.PASSWORD = _passwordHasher.Hash(user.PASSWORD);
+
             var status = await _userService.InsertAsync(user);
 
             return Ok(status);
@@ -53,6 +60,9 @@ namespace LibrayManagementApi.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateUser(USERS user)
         {
+            if (!_passwordHasher.IsHashed(user.PASSWORD))
+                user.PASSWORD = _passwordHasher.Hash(user.PASSWORD);
+
             var status = await _userService.UpdateAsync(user);
 
             return Ok(status);
