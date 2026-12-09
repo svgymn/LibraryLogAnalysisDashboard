@@ -1,0 +1,75 @@
+@model LogSearchViewModel
+@{
+    ViewData["Title"] = "Log arama";
+    ViewData["Subtitle"] = "Kayıtları tarihe, seviyeye ve açıklamaya göre filtreleyin";
+    var f = Model.Filter;
+    var r = Model.Result;
+}
+
+<section class="panel">
+    <form method="get" asp-action="Index" class="filter-bar">
+        <div>
+            <label class="form-label" for="From">Başlangıç</label>
+            <input type="date" class="form-control" id="From" name="From" value="@f.From?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label class="form-label" for="To">Bitiş</label>
+            <input type="date" class="form-control" id="To" name="To" value="@f.To?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label class="form-label" for="Level">Seviye</label>
+            <select class="form-select" id="Level" name="Level">
+                <option value="">Tümü</option>
+                @foreach (var level in Enum.GetValues<LogLevelType>())
+                {
+                    <option value="@level" selected="@(f.Level == level)">@UiText.Level(level)</option>
+                }
+            </select>
+        </div>
+        <div class="grow">
+            <label class="form-label" for="Text">Açıklamada ara</label>
+            <input type="search" class="form-control" id="Text" name="Text" value="@f.Text" placeholder="ör. kitap, yetkisiz, 500" />
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Ara</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Temizle</a>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Sonuçlar</h2>
+        <span class="muted">@r.TotalCount.ToString("N0") kayıt bulundu</span>
+    </div>
+
+    @if (r.Items.Count == 0)
+    {
+        <p class="muted mb-0">Bu filtrelere uyan kayıt yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table data-table">
+                <thead>
+                    <tr><th>Tarih</th><th>Seviye</th><th>Kaynak</th><th>Olay</th><th>Açıklama</th><th>Kullanıcı</th><th>Geliş</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in r.Items)
+                    {
+                        <tr>
+                            <td class="nowrap mono">@log.LOGDATE.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                            <td><partial name="_LevelBadge" model="log.LEVEL" /></td>
+                            <td class="nowrap">@log.SOURCE</td>
+                            <td class="nowrap">@UiText.Event(log.EVENTTYPE)</td>
+                            <td class="msg">@log.MESSAGE</td>
+                            <td>@(log.USERNAME ?? "—")</td>
+                            <td><span class="chip">@UiText.Origin(log.ORIGIN)</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model='(r.Page, r.TotalPages, (Func<int, Dictionary<string, string>>)Model.RouteFor, "Log")' />
+    }
+</section>

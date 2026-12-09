@@ -363,3 +363,5 @@ MigrationBackup/
 FodyWeavers.xsd
 # Örnek log dosyaları repoda kalmalı (yukarıdaki *.log kuralının istisnası)
 !SampleLogs/*.log
+# Panelin Log ekranı klasörü (yukarıdaki [Ll]og/ kuralının istisnası)
+!LibrayManagementApi/Views/Log/
