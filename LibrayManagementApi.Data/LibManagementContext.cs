@@ -47,6 +47,14 @@ namespace LibrayManagementApi.Data
                       .OnDelete(DeleteBehavior.Cascade);
             });
 
+            // İ6: Sık filtrelenen ve sıralanan alanlara indeks.
+            // Log arama tarihe göre sıralar ve seviyeye göre filtreler; kurallar kaynağa göre gruplar.
+            modelBuilder.Entity<LOG_ENTRY>().HasIndex(x => x.LOGDATE);
+            modelBuilder.Entity<LOG_ENTRY>().HasIndex(x => x.LEVEL);
+            modelBuilder.Entity<LOG_ENTRY>().HasIndex(x => x.SOURCE);
+            modelBuilder.Entity<ANOMALY>().HasIndex(x => x.DETECTEDAT);
+            modelBuilder.Entity<IMPORT_HISTORY>().HasIndex(x => x.FILEHASH); // İ4: tekrar kontrolü hızlı olsun
+
             // Dosyadan gelen log kaydı, ait olduğu aktarıma bağlanır.
             modelBuilder.Entity<LOG_ENTRY>()
                         .HasOne<IMPORT_HISTORY>()

@@ -11,5 +11,12 @@ namespace LibrayManagementApi.Common.Dtos
 
         /// <summary>Okunamayan ilk satırların numaraları (en fazla 20).</summary>
         public List<int> FailedLineNumbers { get; set; } = new();
+
+        /// <summary>Dosya daha önce aktarıldığı için hiçbir kayıt eklenmediyse true (İ4).</summary>
+        public bool IsDuplicate { get; set; }
+
+        /// <summary>Tekrar durumunda: ilk aktarımın zamanı ve yapan kullanıcı.</summary>
+        public DateTime? PreviousImportDate { get; set; }
+        public string? PreviousImportedBy { get; set; }
     }
 }

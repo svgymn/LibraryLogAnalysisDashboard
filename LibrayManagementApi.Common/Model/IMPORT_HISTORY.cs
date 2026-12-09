@@ -17,5 +17,12 @@ namespace LibrayManagementApi.Common.Model
 
         [MaxLength(100)]
         public string IMPORTEDBY { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Dosya içeriğinin SHA-256 özeti (İ4). Aynı dosya ikinci kez yüklenirse bu değer aynı çıkar
+        /// ve aktarım engellenir. Bu alan eklenmeden önce yapılan aktarımlarda boştur.
+        /// </summary>
+        [MaxLength(64)]
+        public string? FILEHASH { get; set; }
     }
 }
